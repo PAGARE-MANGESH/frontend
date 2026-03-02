@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const AxiosInstance = axios.create({
-    baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/api/',
+    baseURL: process.env.NEXT_PUBLIC_API_URL || 'https://bookappoiment.onrender.com/api/',
     // baseURL: 'https://bookappoiment.onrender.com/api/',
     timeout: 10000,
     headers: {
@@ -36,7 +36,7 @@ AxiosInstance.interceptors.response.use(
                 const refreshToken = localStorage.getItem('refresh_token');
                 if (!refreshToken) throw new Error("No refresh token");
 
-                const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/api/'}token/refresh/`, {
+                const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL || 'https://bookappoiment.onrender.com/api/'}token/refresh/`, {
                     refresh: refreshToken,
                 });
 
