@@ -57,8 +57,8 @@ export default function ManageShiftsPage() {
         try {
             const res = await AxiosInstance.get("doctor-slots/");
             setSlots(res.data);
-        } catch (err) {
-            showError("Failed to load shifts");
+        } catch (err: any) {
+            showError(err.response?.data?.error || "Failed to load shifts");
         } finally {
             setLoading(false);
         }
@@ -74,8 +74,9 @@ export default function ManageShiftsPage() {
             await AxiosInstance.post("doctor-slots/", payload);
             showSuccess(`Added ${timeStr} to your ${newSlot.shift} shift`);
             fetchSlots();
-        } catch (err) {
-            showError("Failed to add slot");
+        } catch (err: any) {
+            const msg = err.response?.data?.error || err.response?.data?.[0] || "Failed to add slot";
+            showError(msg);
         } finally {
             setIsAdding(false);
         }
@@ -84,6 +85,7 @@ export default function ManageShiftsPage() {
     const handleEditClick = (slot: Slot) => {
         setEditingSlotId(slot.id);
         setEditTime(parseFrom12h(slot.time));
+        setEditForm({ time: slot.time, shift: slot.shift });
     };
 
     const handleUpdateSlot = async (id: number) => {
@@ -95,8 +97,9 @@ export default function ManageShiftsPage() {
             showSuccess("Shift updated successfully");
             setEditingSlotId(null);
             fetchSlots();
-        } catch (err) {
-            showError("Failed to update shift");
+        } catch (err: any) {
+            const msg = err.response?.data?.error || "Failed to update shift";
+            showError(msg);
         } finally {
             setIsUpdating(false);
         }

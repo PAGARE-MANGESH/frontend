@@ -20,6 +20,7 @@ interface DoctorInfo {
     image_url: string;
     availability_time: string;
     location: string;
+    is_available: boolean;
 }
 
 interface Appointment {
@@ -95,6 +96,17 @@ export default function DoctorDashboardPage() {
     const getInitials = (name: string) =>
         name.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
 
+    const handleToggleAvailability = async () => {
+        if (!doctorInfo) return;
+        const newStatus = !doctorInfo.is_available;
+        try {
+            await AxiosInstance.patch('doctor-profile/update_info/', { is_available: newStatus });
+            setDoctorInfo({ ...doctorInfo, is_available: newStatus });
+        } catch (err) {
+            console.error("Failed to toggle availability:", err);
+        }
+    };
+
     return (
         <div className="d-flex min-vh-100 bg-main">
             <AnimatePresence>{loading && <LoadingOverlay />}</AnimatePresence>
@@ -130,7 +142,7 @@ export default function DoctorDashboardPage() {
                                             </div>
                                         )}
                                     </div>
-                                    <div className="position-absolute bottom-0 end-0 bg-success rounded-circle border border-white"
+                                    <div className={`position-absolute bottom-0 end-0 rounded-circle border border-white ${doctorInfo?.is_available ? 'bg-success' : 'bg-danger'}`}
                                         style={{ width: 20, height: 20 }} />
                                 </div>
 
@@ -147,14 +159,25 @@ export default function DoctorDashboardPage() {
                                         <span className="d-flex align-items-center gap-1 text-warning small fw-bold">
                                             <Star size={14} fill="currentColor" /> {doctorInfo?.rating || "5.0"}
                                         </span>
-                                        <span className="text-white-50 small">{doctorInfo?.reviews_count || 0} reviews</span>
+                                        <span className={`badge rounded-pill px-3 py-1 fw-bold smallest uppercase tracking-widest ${doctorInfo?.is_available ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}`}>
+                                            {doctorInfo?.is_available ? 'Currently Open' : 'Currently Closed'}
+                                        </span>
                                     </div>
                                 </div>
 
-                                <div className="ms-auto d-none d-lg-block text-end">
-                                    <div className="text-white-50 smallest fw-bold uppercase tracking-widest mb-1">Availability</div>
-                                    <div className="text-white fw-bold small">{doctorInfo?.availability_time || "10 AM – 5 PM"}</div>
-                                    <div className="text-white-50 small mt-1">{doctorInfo?.location || ""}</div>
+                                <div className="ms-auto d-flex flex-column align-items-end gap-3">
+                                    <button
+                                        onClick={handleToggleAvailability}
+                                        className={`btn border-0 rounded-4 px-4 py-3 d-flex align-items-center gap-2 shadow-lg transition-all hover-lift ${doctorInfo?.is_available ? 'btn-danger' : 'btn-success'}`}
+                                    >
+                                        <Activity size={18} />
+                                        <span className="fw-bold">{doctorInfo?.is_available ? 'Set as Closed' : 'Set as Open'}</span>
+                                    </button>
+                                    <div className="text-end d-none d-lg-block">
+                                        <div className="text-white-50 smallest fw-bold uppercase tracking-widest mb-1">Practice Hours</div>
+                                        <div className="text-white fw-bold small">{doctorInfo?.availability_time || "10 AM – 5 PM"}</div>
+                                        <div className="text-white-50 small mt-1">{doctorInfo?.location || ""}</div>
+                                    </div>
                                 </div>
                             </div>
                         </motion.div>

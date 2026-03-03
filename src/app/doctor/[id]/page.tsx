@@ -49,6 +49,7 @@ interface Doctor {
     image_url: string;
     availability_time: string;
     slots: Slot[];
+    is_available: boolean;
 }
 
 export default function DoctorDetails() {
@@ -67,6 +68,7 @@ export default function DoctorDetails() {
     const [loading, setLoading] = useState(true);
     const [booked, setBooked] = useState(false);
     const [existingAppointment, setExistingAppointment] = useState<any>(null);
+    const [userProfile, setUserProfile] = useState<any>(null);
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
     // --- Fetch Data ---
@@ -76,10 +78,13 @@ export default function DoctorDetails() {
             try {
                 const formattedDate = format(selectedDate, 'yyyy-MM-dd');
 
-                const [docRes, apptsRes] = await Promise.all([
-                    AxiosInstance.get(`doctors/${id}/`),
-                    AxiosInstance.get('appointments/')
+                const [docRes, apptsRes, profileRes] = await Promise.all([
+                    AxiosInstance.get(`doctors/${id}/?date=${formattedDate}`),
+                    AxiosInstance.get('appointments/'),
+                    AxiosInstance.get('profile/')
                 ]);
+
+                setUserProfile(profileRes.data);
 
                 setDoctor(docRes.data);
 
@@ -135,9 +140,9 @@ export default function DoctorDetails() {
                 doctor: parseInt(id),
                 slot: selectedSlot,
                 appointment_date: format(selectedDate, 'yyyy-MM-dd'),
-                patient_name: localStorage.getItem('user_name') || "Patient",
-                patient_age: 24,
-                patient_gender: "Other", // Fixed: Max 10 chars
+                patient_name: userProfile?.name || localStorage.getItem('user_name') || "Patient",
+                patient_age: userProfile?.age || 24,
+                patient_gender: userProfile?.gender || "Other",
                 problem: "General Consultation / Checkup"
             };
 
@@ -387,12 +392,25 @@ export default function DoctorDetails() {
 
                                         <div className="d-flex align-items-center justify-content-between mb-3">
                                             <h6 className="fw-bold text-dark m-0 outfit">Available Slots</h6>
-                                            <span className="badge bg-primary-soft text-primary fw-bold px-3 py-2 rounded-pill">
-                                                {format(selectedDate, 'EEEE, MMMM do')}
-                                            </span>
+                                            <div className="d-flex gap-2">
+                                                <div className={`badge ${doctor.is_available ? 'bg-success' : 'bg-danger'} text-white px-3 py-2 rounded-pill fw-bold smallest uppercase tracking-widest`}>
+                                                    {doctor.is_available ? 'Clinic Open' : 'Clinic Closed'}
+                                                </div>
+                                                <span className="badge bg-primary-soft text-primary fw-bold px-3 py-2 rounded-pill">
+                                                    {format(selectedDate, 'EEEE, MMMM do')}
+                                                </span>
+                                            </div>
                                         </div>
 
-                                        <div className="row g-4">
+                                        {!doctor.is_available && (
+                                            <div className="alert bg-danger-subtle text-danger border-danger-subtle rounded-4 p-4 mb-4 text-center">
+                                                <Info size={24} className="mb-2" />
+                                                <p className="fw-bold m-0 fs-5 mb-1">Doctor Is Currently Unavailable</p>
+                                                <p className="small m-0 opacity-75">This clinic is not accepting new appointments at this time.</p>
+                                            </div>
+                                        )}
+
+                                        <div className="row g-4" style={{ opacity: doctor.is_available ? 1 : 0.5, pointerEvents: doctor.is_available ? 'auto' : 'none' }}>
                                             {(['Morning', 'Afternoon', 'Evening'] as const).map((shiftType) => {
                                                 const shiftSlots = doctor.slots.filter(s => s.shift === shiftType);
                                                 if (shiftSlots.length === 0 && shiftType === 'Evening') return null;
@@ -409,7 +427,7 @@ export default function DoctorDetails() {
                                                                     <div key={slot.id} className="col-6">
                                                                         <button
                                                                             onClick={() => setSelectedSlot(slot.id)}
-                                                                            disabled={slot.is_booked || !!existingAppointment}
+                                                                            disabled={slot.is_booked || !!existingAppointment || !doctor.is_available}
                                                                             className={`btn w-100 py-3 rounded-4 border small fw-bold transition-all ${selectedSlot === slot.id
                                                                                 ? 'bg-primary text-white border-primary shadow-sm'
                                                                                 : slot.is_booked ? 'bg-light text-muted border-light text-decoration-line-through cursor-not-allowed' : 'bg-white text-dark border-light-subtle hover-bg-light shadow-xs'
@@ -447,7 +465,7 @@ export default function DoctorDetails() {
                                             <div className="col-md-6 text-end">
                                                 <button
                                                     onClick={handleBook}
-                                                    disabled={!selectedSlot || booked || !!existingAppointment}
+                                                    disabled={!selectedSlot || booked || !!existingAppointment || !doctor.is_available}
                                                     className="btn btn-premium w-100 py-3 rounded-4 fw-bold shadow-md d-flex align-items-center justify-content-center gap-2 transition-all hover-scale"
                                                     style={{
                                                         backgroundColor: (booked || existingAppointment) ? '#10B981' : undefined,

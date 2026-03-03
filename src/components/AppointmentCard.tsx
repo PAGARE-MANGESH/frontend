@@ -10,6 +10,7 @@ interface Appointment {
     id: number;
     doctor_name: string;
     specialization_name: string;
+    doctor_image_url: string;
     slot_time: string;
     appointment_date: string;
     patient_name: string;
@@ -85,7 +86,7 @@ export default function AppointmentCard({ booking, onCancel, onUpdate }: { booki
                     <div className="position-relative flex-shrink-0">
                         <div className="rounded-circle overflow-hidden border border-light-subtle shadow-sm" style={{ width: '56px', height: '56px' }}>
                             <img
-                                src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${booking.doctor_name}`}
+                                src={booking.doctor_image_url || `https://api.dicebear.com/7.x/avataaars/svg?seed=${booking.doctor_name}`}
                                 alt="doc"
                                 className="object-cover w-100 h-100"
                             />

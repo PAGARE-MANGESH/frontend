@@ -22,6 +22,7 @@ interface Doctor {
     availability_time: string;
     location: string;
     about: string;
+    is_available: boolean;
 }
 
 export default function DoctorsPage() {
@@ -197,7 +198,7 @@ export default function DoctorsPage() {
                                                         fill
                                                         unoptimized
                                                         className="object-cover transition-all"
-                                                        style={{ filter: 'brightness(0.95)' }}
+                                                        style={{ filter: doc.is_available ? 'brightness(0.95)' : 'brightness(0.5) grayscale(100%)' }}
                                                     />
                                                 ) : (
                                                     <div className="w-100 h-100 bg-primary-soft d-flex align-items-center justify-content-center">
@@ -218,8 +219,13 @@ export default function DoctorsPage() {
                                                 <div className="position-absolute bottom-0 start-0 p-4 w-100">
                                                     <div className="d-flex justify-content-between align-items-end">
                                                         <div>
-                                                            <div className="badge bg-primary text-white mb-2 px-3 py-1 rounded-pill smallest fw-bold uppercase tracking-wider shadow-sm">
-                                                                {doc.specialization_name || "Specialist"}
+                                                            <div className="d-flex gap-2 align-items-center mb-2">
+                                                                <div className="badge bg-primary text-white px-3 py-1 rounded-pill smallest fw-bold uppercase tracking-wider shadow-sm">
+                                                                    {doc.specialization_name || "Specialist"}
+                                                                </div>
+                                                                <div className={`badge ${doc.is_available ? 'bg-success' : 'bg-danger'} text-white px-2 py-1 rounded-3 smallest fw-bold uppercase tracking-widest shadow-sm`}>
+                                                                    {doc.is_available ? 'Open' : 'Closed'}
+                                                                </div>
                                                             </div>
                                                             <h4 className="fw-bold m-0 text-white outfit">{doc.name || "Expert Doctor"}</h4>
                                                         </div>

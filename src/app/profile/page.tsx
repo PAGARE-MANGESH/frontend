@@ -23,6 +23,8 @@ interface UserData {
     location: string;
     username: string;
     profile_photo: string;
+    age?: number;
+    gender?: string;
     is_doctor?: boolean;
     doctor_id?: number;
 }
@@ -52,9 +54,9 @@ export default function ProfilePage() {
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const [userData, setUserData] = useState<UserData>({
-        name: "Syncing...", email: "", mobile: "", location: "", username: "", profile_photo: ""
+        name: "Syncing...", email: "", mobile: "", location: "", username: "", profile_photo: "", age: 0, gender: ""
     });
-    const [editForm, setEditForm] = useState({ name: "", mobile: "", location: "", profile_photo: "" });
+    const [editForm, setEditForm] = useState({ name: "", mobile: "", location: "", profile_photo: "", age: 0, gender: "" });
 
     const [doctorData, setDoctorData] = useState<DoctorData | null>(null);
     const [doctorEditForm, setDoctorEditForm] = useState<any>({
@@ -78,7 +80,14 @@ export default function ProfilePage() {
         try {
             const res = await AxiosInstance.get("profile/");
             setUserData(res.data);
-            setEditForm({ name: res.data.name, mobile: res.data.mobile, location: res.data.location, profile_photo: res.data.profile_photo || "" });
+            setEditForm({
+                name: res.data.name,
+                mobile: res.data.mobile,
+                location: res.data.location,
+                profile_photo: res.data.profile_photo || "",
+                age: res.data.age || 0,
+                gender: res.data.gender || ""
+            });
             localStorage.setItem("user_name", res.data.name);
         } catch {
             showError("Failed to load profile.");
@@ -432,6 +441,25 @@ export default function ProfilePage() {
                                 <input type="text" className="form-control-premium w-100"
                                     value={editForm.location} onChange={e => setEditForm({ ...editForm, location: e.target.value })} />
                             </FormField>
+                            <div className="row">
+                                <div className="col-6">
+                                    <FormField label="Age">
+                                        <input type="number" className="form-control-premium w-100"
+                                            value={editForm.age} onChange={e => setEditForm({ ...editForm, age: Number(e.target.value) })} />
+                                    </FormField>
+                                </div>
+                                <div className="col-6">
+                                    <FormField label="Gender">
+                                        <select className="form-control-premium w-100" style={{ appearance: 'auto' }}
+                                            value={editForm.gender} onChange={e => setEditForm({ ...editForm, gender: e.target.value })}>
+                                            <option value="">Select...</option>
+                                            <option value="Male">Male</option>
+                                            <option value="Female">Female</option>
+                                            <option value="Other">Other</option>
+                                        </select>
+                                    </FormField>
+                                </div>
+                            </div>
                             <ModalActions loading={isUpdating} color={accentColor} onCancel={() => setShowEditModal(false)} label="Save Changes" />
                         </form>
                     </ModalWrapper>
